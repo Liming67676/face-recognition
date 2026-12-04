@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>人脸识别工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2318181B'/%3E%3Ccircle cx='12' cy='11' r='3.4' fill='none' stroke='white' stroke-width='1.7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+            <circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/>
+            <path d="M9 15c.9.7 2.1 1 3 1s2.1-.3 3-1"/>
+          </svg>
+        </span>
+        <h1>人脸识别工作台</h1>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="enroll" aria-selected="true">录入人脸</button>
+      <button class="tab" role="tab" data-tab="gallery">底库管理<span class="tab-count" id="tabCount">0</span></button>
+      <button class="tab" role="tab" data-tab="recognize">人脸识别</button>
+    </nav>
+
+    <main>
+      <!-- ============ 录入 ============ -->
+      <section class="panel" id="panel-enroll">
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <div class="dropzone" id="enrollDrop">
+                <input type="file" accept="image/*" hidden id="enrollFile">
+                <div class="dz-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4m0 0 4 4m-4-4L8 8"/>
+                    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+                  </svg>
+                  <p class="dz-title">点击或拖拽上传照片</p>
+                </div>
+                <img class="dz-preview" id="enrollPreview" alt="待录入照片">
+                <span class="dz-replace">点击更换</span>
+              </div>
+              <div class="shot-bar">
+                <button class="btn btn-ghost" id="enrollCamBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  拍照录入
+                </button>
+                <button class="btn btn-ghost" id="batchBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M21 18h-6"/>
+                  </svg>
+                  批量导入
+                </button>
+              </div>
+              <div class="camera-box" id="enrollCamBox" hidden>
+                <video id="enrollVideo" autoplay muted playsinline></video>
+                <div class="camera-actions">
+                  <button class="btn btn-primary" id="enrollShoot">拍照</button>
+                  <button class="btn btn-ghost" id="enrollCamCancel">取消</button>
+                </div>
+              </div>
+            </div>
+            <div class="form">
+              <h2>给这张人脸起个名字</h2>
+              <label for="enrollName">姓名</label>
+              <input class="input" id="enrollName" placeholder="例如：张三 / Alice" autocomplete="off">
+              <button class="btn btn-primary" id="enrollBtn" style="margin-top:18px">录入人脸</button>
+              <div class="enroll-result" id="enrollResult" hidden>
+                <img id="enrollResultThumb" alt="已录入人脸">
+                <div>
+                  <div class="er-name" id="enrollResultName"></div>
+                  <div class="er-sub" id="enrollResultSub"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 底库 ============ -->
+      <section class="panel" id="panel-gallery" hidden>
+        <div class="section-head">
+          <h2>底库 <span class="muted" id="galleryCount">0 人</span></h2>
+          <button class="btn btn-ghost" id="refreshBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/>
+            </svg>
+            刷新
+          </button>
+        </div>
+        <div class="people-grid" id="peopleGrid"></div>
+        <div class="empty" id="galleryEmpty" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <p>底库还是空的，去「录入人脸」添加第一个人吧。</p>
+        </div>
+      </section>
+
+      <!-- ============ 识别（上传 + 结果合并为一个区域，下拉切换方式） ============ -->
+      <section class="panel" id="panel-recognize" hidden>
+        <div class="card recog-card">
+          <h2 class="section-title">人脸识别</h2>
+          <div class="mode-row">
+            <span class="mode-label">输入方式</span>
+            <div class="dropdown" id="recogModeDD">
+              <button type="button" class="dropdown-toggle" id="recogModeBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="recogModeLabel">图片识别</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <ul class="dropdown-menu" id="recogModeMenu" role="listbox">
+                <li class="dropdown-item is-active" role="option" data-value="image" data-label="图片识别" aria-selected="true">图片识别</li>
+                <li class="dropdown-item" role="option" data-value="video" data-label="视频识别" aria-selected="false">视频识别</li>
+                <li class="dropdown-item" role="option" data-value="camera" data-label="摄像头识别" aria-selected="false">摄像头识别</li>
+              </ul>
+            </div>
+            <input type="hidden" id="recogMode" value="image">
+          </div>
+
+          <div class="stage" id="recogStage" data-state="empty">
+            <input type="file" accept="image/*" hidden id="recogFile">
+            <div class="stage-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/>
+                <path d="m21 15-5-5L5 21"/>
+              </svg>
+              <p id="recogDzTitle">点击或拖拽上传图片</p>
+            </div>
+            <img class="stage-media" id="recogPreview" alt="待识别图片">
+            <video class="stage-media" id="recogVideoPreview" muted playsinline></video>
+            <div class="live-wrap" id="liveWrap">
+              <video id="liveVideo" autoplay muted playsinline></video>
+              <canvas id="liveCanvas"></canvas>
+            </div>
+            <canvas class="stage-overlay" id="videoCanvas"></canvas>
+          </div>
+
+          <div class="control">
+            <label for="threshold">相似度阈值 <span class="val" id="thVal">0.363</span></label>
+            <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.363">
+          </div>
+          <button class="btn btn-primary" id="recogActionBtn">开始识别</button>
+
+          <div class="chips" id="recogChips"></div>
+          <div class="recog-meta" id="recogMeta"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- ============ 批量导入弹窗 ============ -->
+  <div class="modal-mask" id="batchModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>批量导入</h3>
+        <button class="modal-close" id="batchClose" aria-label="关闭">×</button>
+      </div>
+      <div class="batch-tools">
+        <button class="btn btn-ghost" id="batchPick">选择本地图片</button>
+        <button class="btn btn-ghost" id="batchLoadImages">载入 images 文件夹</button>
+        <span class="batch-count" id="batchCount">0 张</span>
+        <input type="file" accept="image/*" multiple hidden id="batchFiles">
+      </div>
+      <div class="batch-list" id="batchList"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="batchCancel">取消</button>
+        <button class="btn btn-primary" id="batchConfirm">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 裁剪照片弹窗 ============ -->
+  <div class="modal-mask" id="cropModal" hidden>
+    <div class="modal crop-modal">
+      <div class="modal-head">
+        <h3>裁剪照片</h3>
+        <button class="modal-close" id="cropClose" aria-label="关闭">×</button>
+      </div>
+      <div class="crop-area" id="cropArea">
+        <img id="cropImg" alt="裁剪预览">
+        <div class="crop-box" id="cropBox"><span class="crop-handle" id="cropHandle"></span></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="cropCancel">取消</button>
+        <button class="btn btn-primary" id="cropConfirm">确认裁剪</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

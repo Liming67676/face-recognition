@@ -1,0 +1,35 @@
+:root {
+  /* 极简白 */
+  --bg: #FAFAF9;
+  --surface: #FFFFFF;
+  --surface-2: #F4F4F5;
+  --text: #18181B;
+  --muted: #6B6B73;
+  --line: #E4E4E7;
+  --line-strong: #D4D4D8;
+
+  --primary: #18181B;
+  --primary-ink: #FFFFFF;
+  --primary-hover: #2A2A30;
+  --accent: #2563EB;
+  --accent-soft: #EFF4FF;
+  --accent-ink: #1D4ED8;
+
+  --success: #15803D;
+  --success-soft: #E9F7EE;
+  --danger: #B91C1C;
+  --danger-soft: #FDECEC;
+
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, .06);
+  --shadow-md: 0 6px 22px rgba(24, 24, 27, .08);
+
+  --font: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+}
